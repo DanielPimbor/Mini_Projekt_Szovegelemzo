@@ -1,8 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-
-string[] szoveg = File.ReadAllLines("szoveg.txt");
-
-string szovegSTRING = File.ReadAllText("szoveg.txt");
+﻿string[] szoveg = File.ReadAllLines("szoveg.txt");
 
 int bekezdesSzam = 0;
 
@@ -41,16 +37,32 @@ do
     switch (menupont)
     {
         case 1:
+            //ujrabeolvastatjuk
+            szoveg = File.ReadAllLines("szoveg.txt");
+
             //megjelenites
             foreach (string sor in szoveg)
             {
                 Console.WriteLine(sor);
             }
 
+            Console.WriteLine();
+            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
+            Console.ReadKey(true);
+
             break;
 
         case 2:
+            //ujrabeolvastatjuk
+            szoveg = File.ReadAllLines("szoveg.txt");
+
             //statisztika
+
+            bekezdesSzam = 0; //muszaj lenullazni kulonben mindig ujra hozzaadja
+            mondatSzam = 0;
+            szoSzam = 0;
+            maganhangzoSzam = 0;
+            massalhangzoSzam = 0;
 
             // bekezdések
             foreach (string sor in szoveg)
@@ -117,9 +129,17 @@ do
 
             Console.WriteLine($"\nés {massalhangzoSzam} db mássalhagzót tartalmaz tartalmaz.");
 
+
+            Console.WriteLine();
+            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
+            Console.ReadKey(true);
+
             break;
 
         case 3:
+            //ujrabeolvastatjuk
+            szoveg = File.ReadAllLines("szoveg.txt");
+
             //hozzafuzes szoveg vegere
 
             Console.WriteLine("Adj meg egy új bekezdést a szöveg végére! ");
@@ -128,16 +148,26 @@ do
             if (ujBekezdes.Length > 0)
             {
                 File.AppendAllText("szoveg.txt", ujBekezdes + Environment.NewLine + Environment.NewLine);
+                szoveg = File.ReadAllLines("szoveg.txt"); //mentes
             }
 
             foreach (string sor in szoveg)
             {
                 Console.WriteLine(sor);
             }
+
+
+            Console.WriteLine();
+            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
+            Console.ReadKey(true);
+
             break;
 
 
         case 4:
+            //ujrabeolvastatjuk
+            szoveg = File.ReadAllLines("szoveg.txt");
+
             //hozzafuzes a szoveg elejere
 
             Console.WriteLine("Adj meg egy új bekezdést a szöveg elejére! ");
@@ -148,12 +178,18 @@ do
                 string regiSzoveg = File.ReadAllText("szoveg.txt");
 
                 File.WriteAllText("szoveg.txt", ujBekezdesElore + Environment.NewLine + regiSzoveg); //environment lie nmiatt nem csuszik ossze a szoveg
+                szoveg = File.ReadAllLines("szoveg.txt"); //mentes
             }
 
             foreach (string sor in szoveg)
             {
                 Console.WriteLine(sor);
             }
+
+
+            Console.WriteLine();
+            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
+            Console.ReadKey(true);
 
             break;
 
@@ -167,6 +203,10 @@ do
 
         default:
             Konzol.Hiba("Hibás menüpont!");
+
+            Console.WriteLine();
+            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
+            Console.ReadKey(true);
             break;
     }
 }
