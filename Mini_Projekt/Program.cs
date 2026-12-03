@@ -1,5 +1,6 @@
 ﻿string[] szoveg = File.ReadAllLines("szoveg.txt");
 
+//----------------------------------------------VÁLTOZÓK-------------------------------------------------------
 int bekezdesSzam = 0;
 
 int mondatSzam = 0;
@@ -12,10 +13,15 @@ int massalhangzoSzam = 0;
 
 int menupont;
 
-do
-{
-    Console.Clear();
+List<char> betukLista = new List<char>();
+//--------------------------------------------------------------------------------------------------------------
 
+//----------------------------------------------METÓDUSOK-------------------------------------------------------
+
+//menu
+
+void Menu()
+{
     Konzol.Cim("FŐMENÜ");
     Console.WriteLine("[1] A teljes szöveg megjelenítése");
     Console.WriteLine("[2] Statisztika: bekezdések, mondatok, szavak, magánhangzók és mássalhangzók száma");
@@ -23,14 +29,75 @@ do
     Console.WriteLine("[4] Hozzáfűzés a szöveg elejére");
     Console.WriteLine("[0] Kilépés");
     Console.Write("Választás: ");
+}
+
+void ReadAllLines()
+{
+    szoveg = File.ReadAllLines("szoveg.txt");
+}
+
+//szoveg kiiras metodus
+void TeljesSzovegKiiras()
+{
+    foreach (string sor in szoveg)
+    {
+        Console.WriteLine(sor);
+    }
+}
+
+//szoveg ujrairasa
+void SzovegUjraIras()
+{
+    szoveg = File.ReadAllLines("szoveg.txt");
+}
+
+//betuket listaba
+void BetukList()
+{
+    betukLista.Clear();
+
+    foreach (string sor in szoveg)
+    {
+        foreach (string szo in sor.Split(new string[] { " " }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            for (int i = 0; i < szo.Length; i++)
+            {
+                betukLista.Add(szo[i]);
+            }
+        }
+    }
+}
+
+
+
+//termaltisztito
+void Torol()
+{
+    Console.Clear();
+    Console.Write("\x1b[3J"); //töröljük a scrollbacket is
+}
+
+
+//tovabb billenytu
+void NyomjBill()
+{
+    Console.WriteLine();
+    Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
+    Console.ReadKey(true);
+}
+
+//--------------------------------------------------------------------------------------------------------------
+
+
+do
+{
+    Torol();
+
+    Menu();
+
     if (!int.TryParse(Console.ReadLine(), out menupont))
     {
-        Konzol.Hiba("Hibás menüpont!");
-
-        Console.WriteLine("Nyomj meg egy billentyűt a folytatáshoz...");
-        Console.ReadKey(true);
-
-        continue;
+        menupont = -1;  // érvénytelen érték, így a default ág fut le, és nem lép ki
     }
     Console.WriteLine();
 
@@ -38,25 +105,21 @@ do
     {
         case 1:
             //ujrabeolvastatjuk
-            szoveg = File.ReadAllLines("szoveg.txt");
+            ReadAllLines();
 
-            //megjelenites
-            foreach (string sor in szoveg)
-            {
-                Console.WriteLine(sor);
-            }
+            Torol();
 
-            Console.WriteLine();
-            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
-            Console.ReadKey(true);
+            TeljesSzovegKiiras();
+
+            NyomjBill();
 
             break;
 
         case 2:
             //ujrabeolvastatjuk
-            szoveg = File.ReadAllLines("szoveg.txt");
+            ReadAllLines();
 
-            //statisztika
+            //--------------------------------statisztika------------------------------------
 
             bekezdesSzam = 0; //muszaj lenullazni kulonben mindig ujra hozzaadja
             mondatSzam = 0;
@@ -65,131 +128,95 @@ do
             massalhangzoSzam = 0;
 
             // bekezdések
-            foreach (string sor in szoveg)
-            {
-                if (sor.Length > 0)
-                {
-                    bekezdesSzam++;
-                }
-            }
-
-            Console.WriteLine($"A szöveg {bekezdesSzam} bekezdést,");
 
             // mondatok száma
 
-            foreach (string sor in szoveg)
-            {
-                mondatSzam += sor.Split(new char[] { '.', '!', '?' }, StringSplitOptions.RemoveEmptyEntries).Length;
-            }
-
-            Console.WriteLine($"\n{mondatSzam} db mondatot,");
-
             //szavak
-
             foreach (string sor in szoveg)
             {
+                if (!string.IsNullOrWhiteSpace(sor))
+                {
+                    bekezdesSzam++;
+                }
+
+                mondatSzam += sor.Split(new char[] { '.', '!', '?' }, StringSplitOptions.RemoveEmptyEntries).Count(m => !string.IsNullOrWhiteSpace(m));
+
                 szoSzam += sor.Split(new string[] { " " }, StringSplitOptions.RemoveEmptyEntries).Length;
             }
 
-            Console.WriteLine($"\n{szoSzam} db szavat,");
+            //magánhangzok és mássalhangzók
 
-            //magánhangzok
+            BetukList();
 
-            foreach (string sor in szoveg)
+            foreach (char betu in betukLista)
             {
-                foreach (string szo in sor.Split(new string[] { " " }, StringSplitOptions.RemoveEmptyEntries))
+                if ("aáeéiíoóöőuúüűAÁEÉIÍOÓÖŐUÚÜŰ".Contains(betu))
                 {
-                    for (int i = 0; i < szo.Length; i++)
-                    {
-                        if ("aáeéiíoóöőuúüűAÁEÉIÍOÓÖŐUÚÜŰ".Contains(szo[i]))
-                        {
-                            maganhangzoSzam++;
-                        }
-                    }
+                    maganhangzoSzam++;
+                }
+
+                if ("bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ".Contains(betu))
+                {
+                    massalhangzoSzam++;
                 }
             }
 
-            Console.WriteLine($"\n{maganhangzoSzam} db magánhangzót,");
+            //----------KIIRAS---------
 
-            //mássalhangzók
+            Console.WriteLine($"Bekezdések: {bekezdesSzam} db \nMondatok: {mondatSzam} db \nSzavak: {szoSzam} db \nMagánhangzók: {maganhangzoSzam} db \nMássalhangzók: {massalhangzoSzam} db");
 
-            foreach (string sor in szoveg)
-            {
-                foreach (string szo in sor.Split(new string[] { " " }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    for (int i = 0; i < szo.Length; i++)
-                    {
-                        if ("bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ".Contains(szo[i]))
-                        {
-                            massalhangzoSzam++;
-                        }
-                    }
-                }
-            }
-
-            Console.WriteLine($"\nés {massalhangzoSzam} db mássalhagzót tartalmaz tartalmaz.");
-
-
-            Console.WriteLine();
-            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
-            Console.ReadKey(true);
+            NyomjBill();
 
             break;
 
         case 3:
             //ujrabeolvastatjuk
-            szoveg = File.ReadAllLines("szoveg.txt");
+            ReadAllLines();
 
             //hozzafuzes szoveg vegere
 
-            Console.WriteLine("Adj meg egy új bekezdést a szöveg végére! ");
+            Console.Write("Adj meg egy új bekezdést a szöveg végére: ");
             string ujBekezdes = Console.ReadLine();
 
             if (ujBekezdes.Length > 0)
             {
-                File.AppendAllText("szoveg.txt", ujBekezdes + Environment.NewLine + Environment.NewLine);
-                szoveg = File.ReadAllLines("szoveg.txt"); //mentes
+                File.AppendAllText("szoveg.txt", "\n" + ujBekezdes + Environment.NewLine);
+                SzovegUjraIras();
             }
 
-            foreach (string sor in szoveg)
-            {
-                Console.WriteLine(sor);
-            }
+            Torol();
+
+            TeljesSzovegKiiras();
 
 
-            Console.WriteLine();
-            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
-            Console.ReadKey(true);
+            NyomjBill();
 
             break;
 
 
         case 4:
             //ujrabeolvastatjuk
-            szoveg = File.ReadAllLines("szoveg.txt");
+            ReadAllLines();
 
             //hozzafuzes a szoveg elejere
 
-            Console.WriteLine("Adj meg egy új bekezdést a szöveg elejére! ");
+            Console.Write("Adj meg egy új bekezdést a szöveg elejére: ");
             string ujBekezdesElore = Console.ReadLine();
 
             if (ujBekezdesElore.Length > 0)
             {
                 string regiSzoveg = File.ReadAllText("szoveg.txt");
 
-                File.WriteAllText("szoveg.txt", ujBekezdesElore + Environment.NewLine + regiSzoveg); //environment lie nmiatt nem csuszik ossze a szoveg
-                szoveg = File.ReadAllLines("szoveg.txt"); //mentes
+                File.WriteAllText("szoveg.txt",  ujBekezdesElore + Environment.NewLine + "\n" + regiSzoveg); //environment lie nmiatt nem csuszik ossze a szoveg
+                SzovegUjraIras();
             }
 
-            foreach (string sor in szoveg)
-            {
-                Console.WriteLine(sor);
-            }
+            Torol();
+
+            TeljesSzovegKiiras();
 
 
-            Console.WriteLine();
-            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
-            Console.ReadKey(true);
+            NyomjBill();
 
             break;
 
@@ -204,9 +231,10 @@ do
         default:
             Konzol.Hiba("Hibás menüpont!");
 
-            Console.WriteLine();
-            Console.WriteLine("Nyomj meg egy billentyűt a menühöz...");
-            Console.ReadKey(true);
+            NyomjBill();
+
+            Torol();
+
             break;
     }
 }
